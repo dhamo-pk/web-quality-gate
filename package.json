@@ -1,0 +1,23 @@
+{
+  "name": "web-quality-gate",
+  "version": "1.0.0",
+  "description": "Measured quality gate for marketing and client websites. Probes real painted pixels in Chromium and WebKit; static gates catch the patterns that cause the defects.",
+  "type": "module",
+  "bin": {
+    "wqg": "./bin/wqg.mjs"
+  },
+  "scripts": {
+    "gate": "node bin/wqg.mjs",
+    "fast": "node bin/wqg.mjs --fast"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "peerDependencies": {
+    "playwright": ">=1.40"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "playwright": "^1.62.1"
+  }
+}

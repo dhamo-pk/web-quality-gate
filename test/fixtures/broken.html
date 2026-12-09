@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fixture: known defects</title>
+<style>
+  body{margin:0;background:#fffdfa;font:16px/1.4 system-ui}
+  main>section{padding:40px 16px}
+  /* BAND DEFECT: three identical bands in a row, then a step of only ~1.5 L* */
+  .b1{background:#fffdfa}
+  .b2{background:#fffdfa}
+  .b3{background:#fffdfa}
+  .b4{background:#faf8f5}
+  /* OVERFLOW DEFECT: grid child with min-width auto, content wider than parent */
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);width:300px;border:1px solid #ccc}
+  .cell{aspect-ratio:1;padding:4px;white-space:nowrap}
+  /* ALIGNMENT DEFECT: stacked rows each centring on their own content */
+  .stats{display:flex;flex-direction:column;gap:12px;width:340px}
+  /* The real staircase: each row sized to its own content (w-fit) then
+     centred (mx-auto). Rows differ in width, so each lands at a different x. */
+  .stat{display:flex;gap:8px;width:fit-content;margin-left:auto;margin-right:auto}
+</style></head><body><main>
+<section class="b1"><h1>Band one</h1></section>
+<section class="b2"><p>Band two, same colour</p></section>
+<section class="b3"><p>Band three, same colour again</p></section>
+<section class="b4"><p>Band four, a step too small to see</p>
+  <div class="grid">
+    <div class="cell">Monday</div><div class="cell">Tuesday</div><div class="cell">Wednesday</div>
+    <div class="cell">Thursday</div><div class="cell">Friday</div><div class="cell">Saturday</div>
+    <div class="cell">Sunday</div>
+  </div>
+  <div class="stats">
+    <div class="stat"><span>*</span><span>250+ members of the association</span></div>
+    <div class="stat"><span>*</span><span>120+ volunteers</span></div>
+    <div class="stat"><span>*</span><span>9+ years</span></div>
+    <div class="stat"><span>*</span><span>40+ events each year</span></div>
+  </div>
+</section>
+</main></body></html>

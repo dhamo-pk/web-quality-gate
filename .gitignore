@@ -1,0 +1,9 @@
+node_modules/
+package-lock.json
+*.log
+.DS_Store
+
+# Run artefacts
+/test/dbg*.mjs
+/out/
+*.wqg.json
