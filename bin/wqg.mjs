@@ -31,6 +31,7 @@ function parseArgs(argv) {
     if (v === '--fast') a.fast = true;
     else if (v === '--strict') a.strict = true;
     else if (v === '--list') a.list = true;
+    else if (v === '--verbose' || v === '-v') a.verbose = true;
     else if (v === '-h' || v === '--help') a.help = true;
     else if (v === '--json') a.json = argv[++i];
     else if (v === '--config' || v === '-c') a.config = argv[++i];
@@ -165,6 +166,7 @@ async function main() {
     waived,
     durationMs: Date.now() - started,
     strict: args.strict,
+    verbose: args.verbose,
   });
 
   if (args.json) {
@@ -179,9 +181,31 @@ async function main() {
     run where no probe executed checked nothing at all. Both produce an empty
     findings array that looks exactly like a clean site, so both must exit 2.
   */
-  const brokenRun = errors.some(
-    (e) => e.includes('could not launch') || e.includes('no probe executed') || e.includes('unknown engine'),
-  );
+  /*
+    A probe that threw repeatedly lost its coverage silently.
+
+    Measured: the contrast probe called a Node-scope import from inside
+    page.evaluate, which runs in the browser. It threw ReferenceError on every
+    page that had a bordered control - 36 loads - while pages without one still
+    reported findings, so the run looked healthy and simply checked less than
+    it claimed. Any probe failing on more than a couple of pages is a broken
+    gate, not a quiet degradation.
+  */
+  const throwCounts = new Map();
+  for (const e of errors) {
+    const m = e.match(/^(\S+) threw on/);
+    if (m) throwCounts.set(m[1], (throwCounts.get(m[1]) ?? 0) + 1);
+  }
+  for (const [probe, n] of throwCounts) {
+    if (n > 2) {
+      console.error(`  ! probe "${probe}" threw on ${n} pages - its coverage is missing, not clean`);
+    }
+  }
+
+  const brokenRun =
+    errors.some(
+      (e) => e.includes('could not launch') || e.includes('no probe executed') || e.includes('unknown engine'),
+    ) || [...throwCounts.values()].some((n) => n > 2);
   if (brokenRun) {
     console.error('  the gate could not complete - treat this as a FAILURE, not a pass\n');
     process.exit(2);

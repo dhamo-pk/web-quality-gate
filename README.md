@@ -45,8 +45,42 @@ Browser probes measure the real painted result, in Chromium and WebKit.
 | `overflow` | no horizontal scroll; nothing painted outside a non-scrolling box | a month grid needed 402px of cells inside a 332px container at 390px, so Saturday and Sunday rendered on the page background with no scrollbar to reach them |
 | `alignment` | stacked rows share one left edge | four stat rows on a 390px phone began at x=51/51/104/76 and read as a staircase |
 | `bands` | adjacent sections differ by >= 3.0 CIE L*; no run of 3+ identical | a band pair at dL* 2.05 read as one continuous expanse on a dim panel |
+| `typography` | one type scale; no locale rescaling the layout grid; script has its glyphs | a 93% root font-size meant for running text moved the whole page 40px right |
+| `rhythm` | the same structural gap measures the same on every page | the hero-to-content gap had drifted to 80/48/50/40px across the site |
+| `contrast` | WCAG 4.5:1 text, 3:1 control boundaries | a border token from the surface ramp measured 1.02:1 - in the DOM, invisible on screen |
+| `safari` | color-scheme, dvh, sticky insets, autoplay fallback | Safari refuses all autoplay in Low Power Mode, so a hero loop with no poster is a blank rectangle |
+| `tap-targets` | WCAG 2.5.8 (AA), measured centre to centre | - |
+| `seo` | per-page title/description/canonical/OG, one h1, no level skips | every route declared the homepage as its canonical |
+| `a11y` | landmarks, alt, labels, focus, tab order | - |
+| `assets` | WebP/AVIF, no upscaling, reserved slots, weight | a 400x356 PNG at 128 KB delivered into a 10x10 box |
+| `perf` | page weight, CLS, LCP | - |
 
 Run one: `wqg -p overflow`. List them all: `wqg --list`.
+
+A full matrix on a real site - 15 routes, 3 locales, 4 viewports, 2 engines,
+10 probes - takes about 2 minutes.
+
+## The standards themselves
+
+`skill/SKILL.md` is the rulebook: every rule with the measurement behind it,
+and the fixes already proven **not** to work. Install it as a Claude Code skill
+so the defect is avoided rather than caught. Claude Code reads skills from
+`~/.claude/skills/`:
+
+```bash
+ln -s ~/Projects/web-quality-gate/skill ~/.claude/skills/web-quality-standards
+# or, without a local clone, from the bootstrap cache:
+ln -s ~/.cache/web-quality-gate/skill ~/.claude/skills/web-quality-standards
+```
+
+The skill fires only in repos with a `quality.config.json`, or when you ask
+about these rules or the gate. The Command Center lists it as a global skill;
+this repo is its single source, so edit it here, never a copy.
+
+Read the "already tried" notes before fixing anything. Several rules record
+remedies that look obviously right and are not - `overflow-hidden` on an
+overflowing nav, `mx-auto w-fit` for a staircase - and retrying one costs a
+full diagnose-fix-measure cycle to arrive back where someone already was.
 
 ## Config
 
